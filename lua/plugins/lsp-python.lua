@@ -57,54 +57,43 @@ local function find_python(root)
 	return vim.fn.exepath("python")
 end
 
+-- Extends LazyVim's LSP `opts.servers` (see lspconfig.lua): LazyVim passes this to
+-- `vim.lsp.config("basedpyright", ...)`, installs it via Mason and enables it once.
+-- NOTE: never return a fresh table from an nvim-lspconfig `opts` function — it replaces
+-- every other spec's opts (LazyVim's included) and breaks the whole LSP setup.
 return {
-	-- Dummy plugin entry — actual LSP wiring happens via lspconfig.lua's
-	-- mason-lspconfig handler. We use this file purely to:
-	--   a) install the Mason tools
-	--   b) override basedpyright's lspconfig setup with venv-awareness
 	"neovim/nvim-lspconfig",
-	ft = { "python" },
-	opts = function()
-		-- Resolve project root and python interpreter at attach time
-		local lspconfig = require("lspconfig")
-		local util = lspconfig.util
-
-		lspconfig.basedpyright.setup({
-			root_dir = util.root_pattern(
-				"pyproject.toml",
-				"setup.cfg",
-				"setup.py",
-				"requirements.txt",
-				".git"
-			),
-			before_initialize = function(params)
-				-- Pass the venv python to the server before it starts
-				local root = params.rootPath or params.rootUri and vim.uri_to_fname(params.rootUri)
-				params.initializationOptions = params.initializationOptions or {}
-				params.initializationOptions.pythonPath = find_python(root)
-			end,
-			settings = {
-				basedpyright = {
-					analysis = {
-						-- "basic" | "standard" | "strict" | "off"
-						typeCheckingMode = "standard",
-						-- Let ruff handle unused-import / unused-variable diagnostics
-						ignore = { "*" },
-						diagnosticSeverityOverrides = {
-							reportUnusedImport = "none",
-							reportUnusedVariable = "none",
+	opts = {
+		servers = {
+			basedpyright = {
+				root_markers = { "pyproject.toml", "setup.cfg", "setup.py", "requirements.txt", ".git" },
+				-- Point basedpyright at the project's interpreter (venv / poetry / uv) before it starts.
+				-- Neovim re-reads `config.settings` after this hook (see :help vim.lsp.ClientConfig).
+				before_init = function(_, config)
+					config.settings = vim.tbl_deep_extend("force", config.settings or {}, {
+						python = { pythonPath = find_python(config.root_dir) },
+					})
+				end,
+				settings = {
+					basedpyright = {
+						analysis = {
+							-- "basic" | "standard" | "strict" | "off"
+							typeCheckingMode = "standard",
+							-- Let ruff handle unused-import / unused-variable diagnostics
+							ignore = { "*" },
+							diagnosticSeverityOverrides = {
+								reportUnusedImport = "none",
+								reportUnusedVariable = "none",
+							},
 						},
 					},
 				},
+				-- Disable basedpyright's built-in formatter; ruff handles it
+				on_attach = function(client, _)
+					client.server_capabilities.documentFormattingProvider = false
+					client.server_capabilities.documentRangeFormattingProvider = false
+				end,
 			},
-			-- Disable basedpyright's built-in formatter; ruff handles it
-			on_attach = function(client, _)
-				client.server_capabilities.documentFormattingProvider = false
-				client.server_capabilities.documentRangeFormattingProvider = false
-			end,
-		})
-
-		-- Return empty opts so we don't double-configure nvim-lspconfig
-		return {}
-	end,
+		},
+	},
 }
