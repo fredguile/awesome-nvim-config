@@ -1,7 +1,7 @@
 local function get_git_root_directory(path)
 	local function is_git_repo(dir)
 		local git_dir = dir .. "/.git"
-		local stat = vim.loop.fs_stat(git_dir)
+		local stat = vim.uv.fs_stat(git_dir)
 		return stat and stat.type == "directory"
 	end
 
@@ -178,7 +178,7 @@ return {
 					if vim.v.shell_error == 0 and out[1] and out[1] ~= "" then
 						return out[1]
 					end
-					return vim.loop.cwd()
+					return vim.uv.cwd()
 				end
 
 				local function run_git(args)

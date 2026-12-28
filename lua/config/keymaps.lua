@@ -107,7 +107,7 @@ local function open_lazygit()
 	local roots = {}
 	local seen = {}
 
-	local cwd = normalize(vim.loop.cwd())
+	local cwd = normalize(vim.uv.cwd())
 	local git_root = normalize(LazyVim.root.git())
 
 	if git_root then

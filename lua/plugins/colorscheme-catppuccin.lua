@@ -11,6 +11,10 @@ return {
 		priority = 1000,
 		opts = {
 			flavour = "mocha",
+			-- Auto-detection calls `vim.pack.get()`, which creates an empty site/pack/core/opt dir on
+			-- every startup (lazy.nvim + vim.pack health warnings). LazyVim's catppuccin spec already
+			-- lists integrations explicitly.
+			auto_integrations = false,
 			transparent_background = true,
 			dim_inactive = {
 				enabled = true, -- dims the background color of inactive window

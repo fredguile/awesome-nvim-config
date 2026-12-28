@@ -83,7 +83,7 @@ return {
 			local grep_lua = plugin_dir .. "/lua/fff/grep/init.lua"
 
 			local function stat(path)
-				return (vim.uv or vim.loop).fs_stat(path)
+				return vim.uv.fs_stat(path)
 			end
 
 			-- The rust loader looks for: target/release/libfff_nvim.{so|dylib|dll}
