@@ -1,99 +1,58 @@
-return { -- Highlight, edit, and navigate code
-	"nvim-treesitter/nvim-treesitter",
-	build = ":TSUpdate",
-	dependencies = {
+-- Treesitter (nvim-treesitter `main` branch).
+--
+-- LazyVim (lazyvim.plugins.treesitter) owns `build` and `config`: it installs the parsers in
+-- `ensure_installed` and starts highlighting, indent and folds per filetype. Only extend its
+-- `opts` here. Do NOT override `config`: the old `require("nvim-treesitter.configs").setup()`
+-- API is gone on `main`, and replacing LazyVim's config disables all of the above.
+return {
+	{
+		"nvim-treesitter/nvim-treesitter",
+		opts = {
+			-- Merged with LazyVim's list (opts_extend). Only languages it doesn't already install.
+			ensure_installed = {
+				"go",
+				"gomod",
+				"gosum",
+				"gowork",
+				"graphql",
+				"java",
+				"rust",
+			},
+			highlight = { disable = { "vim", "vimdoc" } },
+			indent = { disable = { "ruby", "vim", "vimdoc" } },
+		},
+	},
+	{
+		-- Selection text objects (`af`/`if`, `ac`/`ic`, `aa`/`ia`, ...) come from LazyVim's mini.ai,
+		-- which uses these treesitter queries. Here we only add moves and parameter swap.
 		"nvim-treesitter/nvim-treesitter-textobjects",
-	},
-	-- [[ Configure Treesitter ]] See `:help nvim-treesitter`
-	opts = {
-		ensure_installed = {
-			"bash",
-			"c",
-			"diff",
-			"html",
-			"java",
-			"javascript",
-			"json",
-			"lua",
-			"luadoc",
-			"markdown",
-			"markdown_inline",
-			"query",
-			"vim",
-			"vimdoc",
-		},
-		-- Autoinstall languages that are not installed
-		auto_install = true,
-		highlight = {
-			enable = true,
-			disable = { "vim", "vimdoc" },
-			-- Some languages depend on vim's regex highlighting system (such as Ruby) for indent rules.
-			--  If you are experiencing weird indenting issues, add the language to
-			--  the list of additional_vim_regex_highlighting and disabled languages for indent.
-			additional_vim_regex_highlighting = { "ruby", "vim", "vimdoc" },
-		},
-		indent = { enable = true, disable = { "ruby", "vim", "vimdoc" } },
-		textobjects = {
-			select = {
-				enable = true,
-				lookahead = true,
-				keymaps = {
-					["as"] = "@string.outer",
-					["is"] = "@string.inner",
-					["af"] = "@function.outer",
-					["if"] = "@function.inner",
-					["ac"] = "@class.outer",
-					["ic"] = "@class.inner",
-					["aa"] = "@parameter.outer",
-					["ia"] = "@parameter.inner",
-				},
-			},
+		opts = {
 			move = {
-				enable = true,
-				set_jumps = true,
-				goto_next_start = {
-					["]m"] = "@function.outer",
-					["]]"] = "@class.outer",
-				},
-				goto_next_end = {
-					["]M"] = "@function.outer",
-					["]["] = "@class.outer",
-				},
-				goto_previous_start = {
-					["[m"] = "@function.outer",
-					["[["] = "@class.outer",
-				},
-				goto_previous_end = {
-					["[M"] = "@function.outer",
-					["[]"] = "@class.outer",
-				},
-			},
-			swap = {
-				enable = true,
-				swap_next = {
-					["<leader>a"] = "@parameter.inner",
-				},
-				swap_previous = {
-					["<leader>A"] = "@parameter.inner",
+				-- LazyVim extension: buffer-local maps, only where textobjects queries exist.
+				-- Adds to LazyVim's defaults (`]f`/`[f` function, `]c`/`[c` class, `]a`/`[a` parameter).
+				keys = {
+					goto_next_start = { ["]m"] = "@function.outer" },
+					goto_next_end = { ["]M"] = "@function.outer" },
+					goto_previous_start = { ["[m"] = "@function.outer" },
+					goto_previous_end = { ["[M"] = "@function.outer" },
 				},
 			},
 		},
+		keys = {
+			{
+				"<leader>c>",
+				function()
+					require("nvim-treesitter-textobjects.swap").swap_next("@parameter.inner")
+				end,
+				desc = "Swap Next Parameter",
+			},
+			{
+				"<leader>c<",
+				function()
+					require("nvim-treesitter-textobjects.swap").swap_previous("@parameter.inner")
+				end,
+				desc = "Swap Previous Parameter",
+			},
+		},
 	},
-	config = function(_, opts)
-		local has_configs, configs = pcall(require, "nvim-treesitter.configs")
-		if not has_configs then
-			package.preload["nvim-treesitter.configs"] = package.preload["nvim-treesitter.configs"]
-				or function()
-					return require("nvim-treesitter.config")
-				end
-			configs = require("nvim-treesitter.config")
-		end
-		configs.setup(opts)
-	end,
-	-- There are additional nvim-treesitter modules that you can use to interact
-	-- with nvim-treesitter. You should go explore a few and see what interests you:
-	--
-	--    - Incremental selection: Included, see `:help nvim-treesitter-incremental-selection-mod`
-	--    - Show your current context: https://github.com/nvim-treesitter/nvim-treesitter-context
-	--    - Treesitter + textobjects: https://github.com/nvim-treesitter/nvim-treesitter-textobjects
 }
