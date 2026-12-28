@@ -10,7 +10,11 @@ return {
 		"nvim-treesitter/nvim-treesitter",
 	},
 	lazy = false,
-	opts = {},
+	opts = {
+		-- go.nvim enables inlay hints *globally* (every language) at startup when this is on.
+		-- Keep them off; toggle per buffer with <leader>th or <leader>uh (lspconfig.lua).
+		lsp_inlay_hints = { enable = false },
+	},
 	config = function(lp, opts)
 		require("go").setup(opts)
 		local format_sync_grp = vim.api.nvim_create_augroup("GoFormat", {})

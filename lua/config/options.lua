@@ -60,3 +60,10 @@ opt.sessionoptions = { "curdir", "tabpages", "winsize" } -- Removed buffers/glob
 -- UX: when leaving a CodeCompanion buffer and focusing a real file buffer,
 -- automatically exit Insert mode so normal-mode keymaps work as expected.
 vim.g.codecompanion_stopinsert_on_file_enter = true
+
+-- Filetypes Neovim doesn't detect on its own.
+vim.filetype.add({
+	extension = {
+		vm = "html", -- Apache Velocity templates: HTML highlighting, html LSP (lspconfig.lua)
+	},
+})

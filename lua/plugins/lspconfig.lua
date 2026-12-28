@@ -57,12 +57,13 @@ return {
 				-- Per-server overrides (:help lspconfig-all). Servers listed here are installed by Mason.
 				gopls = {},
 				rust_analyzer = {},
+				-- `filetypes` are Neovim filetype names, not extensions (`.gql`/`.htm` are detected as
+				-- graphql/html; `.vm` is mapped to html in lua/config/options.lua).
 				graphql = {
-					filetypes = { "graphql", "gql" },
+					-- Only .graphql/.gql files (the default also attaches to JSX/TSX).
+					filetypes = { "graphql" },
 				},
-				html = {
-					filetypes = { "html", "htm", "vm" },
-				},
+				html = {},
 				lua_ls = {
 					settings = {
 						Lua = {

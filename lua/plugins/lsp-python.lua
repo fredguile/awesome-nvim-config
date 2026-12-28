@@ -79,8 +79,8 @@ return {
 						analysis = {
 							-- "basic" | "standard" | "strict" | "off"
 							typeCheckingMode = "standard",
-							-- Let ruff handle unused-import / unused-variable diagnostics
-							ignore = { "*" },
+							-- Let ruff handle unused-import / unused-variable diagnostics.
+							-- (Don't use `ignore = { "*" }`: it suppresses *all* basedpyright diagnostics.)
 							diagnosticSeverityOverrides = {
 								reportUnusedImport = "none",
 								reportUnusedVariable = "none",
