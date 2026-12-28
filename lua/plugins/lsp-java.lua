@@ -87,8 +87,8 @@ end
 -- jdtls milestone is released at:
 --   https://download.eclipse.org/jdtls/milestones/
 
-local JDTLS_VERSION = "1.58.0"
-local JDTLS_TIMESTAMP = "202604151538"
+local JDTLS_VERSION = "1.60.0"
+local JDTLS_TIMESTAMP = "202606262232"
 -- Java version range that this jdtls release supports
 local JDTLS_JAVA_FROM = 21
 local JDTLS_JAVA_TO = 25
