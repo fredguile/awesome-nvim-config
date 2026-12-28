@@ -267,8 +267,8 @@ return {
 			"stylua", -- Used to format Lua code
 			"prettier", -- Used to format CSS/HTML/JSON/YAML/Markdown
 			"eslint_d", -- Used to format JS/TS/JSX/TSX with eslint
-			-- "typescript-language-server", -- replaced by tsgo (see lua/plugins/lsp-tsgo.lua)
-			"tsgo", -- TypeScript 7 Go-based language server
+			-- "typescript-language-server", -- replaced by tsc (see lua/util/lsp-tsc.lua)
+			"tsc", -- TypeScript 7 native compiler with built-in language server
 			"google-java-format", -- Used to format Java code
 			"graphql-language-service-cli", -- Provides graphql-lsp
 			"basedpyright", -- Python LSP
@@ -281,6 +281,9 @@ return {
 		require("mason-lspconfig").setup({
 			ensure_installed = {}, -- explicitly set to an empty table (Kickstart populates installs via mason-tool-installer)
 			automatic_installation = false,
+			-- tsc (see lua/util/lsp-tsc.lua) is the only TypeScript LSP: never
+			-- auto-enable the deprecated tsgo preview or ts_ls alongside it.
+			automatic_enable = { exclude = { "tsgo", "ts_ls" } },
 			handlers = {
 				function(server_name)
 					local server = servers[server_name] or {}
@@ -290,10 +293,12 @@ return {
 					server.capabilities = vim.tbl_deep_extend("force", {}, capabilities, server.capabilities or {})
 					require("lspconfig")[server_name].setup(server)
 				end,
-				-- tsgo (see lua/plugins/lsp-tsgo.lua) manages TypeScript LSP, so we
+				-- tsc (see lua/util/lsp-tsc.lua) manages TypeScript LSP, so we
 				-- prevent mason-lspconfig from also spinning up ts_ls.
 				ts_ls = function() end,
 			},
 		})
+
+		require("util.lsp-tsc").setup()
 	end,
 }
